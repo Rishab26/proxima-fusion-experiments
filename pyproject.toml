@@ -1,0 +1,62 @@
+[project]
+name = "proxima-fusion-experiments"
+version = "0.1.0"
+description = "ML experiments for the Proxima Fusion ConStellaration challenge"
+requires-python = ">=3.10"
+dependencies = [
+    # ML — surrogate models
+    "torch>=2.0",
+    "scikit-learn>=1.3",
+    # Visualization dashboard
+    "streamlit>=1.30",
+    "plotly>=5.0,<7.0",
+    "matplotlib>=3.7",
+    "seaborn>=0.12",
+    # Notebooks
+    "jupyter>=1.0",
+    "ipykernel>=6.0",
+    "ipywidgets>=8.0",
+    # Cloud compute
+    "modal>=0.60",
+    # Data & utilities
+    "datasets>=2.0",
+    "huggingface-hub>=0.20",
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "rich>=13.0",
+    "typer>=0.9",
+    "tqdm>=4.65",
+]
+
+[project.optional-dependencies]
+# Full physics pipeline: requires system deps first:
+#   sudo apt install cmake ninja-build libnetcdf-dev libnetcdf-c++4-dev
+# Then: uv sync --extra physics
+physics = [
+    "constellaration",
+]
+# Convenience: all extras
+all = [
+    "proxima-fusion-experiments[physics]",
+]
+
+[project.scripts]
+explore = "fusion_exp.cli:explore"
+optimize = "fusion_exp.cli:optimize"
+
+[dependency-groups]
+dev = [
+    "pytest>=7.0",
+    "ruff>=0.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fusion_exp"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
