@@ -1,0 +1,724 @@
+<title>CoilStellaration Field Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one reading column (max 1040px); live instruments sit in bordered panels, prose does not. */
+:root {
+  --bg: #f4f5f9; --panel: #ffffff; --panel2: #eceef5; --fg: #14161f; --muted: #555a6e; --line: #d7dae6;
+  --plasma: #2a78d6; --coil: #c2521f; --coil-dim: #e3a98d; --good: #0a7f0a; --bad: #c22f2f;
+  --s1: #2a78d6; --s2: #eb6834;
+  --h0: #cde2fb; --h1: #86b6ef; --h2: #3987e5; --h3: #184f95; --h4: #0d366b;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10121a; --panel: #181b26; --panel2: #212534; --fg: #eceef6; --muted: #a4a9bd; --line: #2c3144;
+  --plasma: #5598e7; --coil: #f08a55; --coil-dim: #7a4a33; --good: #37c437; --bad: #ee7070;
+  --s1: #3987e5; --s2: #d95926;
+  --h0: #0d366b; --h1: #184f95; --h2: #3987e5; --h3: #86b6ef; --h4: #cde2fb; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #10121a; --panel: #181b26; --panel2: #212534; --fg: #eceef6; --muted: #a4a9bd; --line: #2c3144;
+  --plasma: #5598e7; --coil: #f08a55; --coil-dim: #7a4a33; --good: #37c437; --bad: #ee7070;
+  --s1: #3987e5; --s2: #d95926;
+  --h0: #0d366b; --h1: #184f95; --h2: #3987e5; --h3: #86b6ef; --h4: #cde2fb; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-block: 28px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 700; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.45rem, 3vw, 1.9rem); font-weight: 600; letter-spacing: -0.01em; }
+h3 { font-size: 1.08rem; font-weight: 600; }
+p { margin: 0; max-width: 66ch; }
+a { color: var(--plasma); }
+section { display: flex; flex-direction: column; gap: 16px; padding-top: 56px; }
+.kicker { font: 500 0.74rem/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.lede { font-size: 1.1rem; color: var(--muted); }
+.muted { color: var(--muted); }
+.small { font-size: 0.86rem; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+code { background: var(--panel2); padding: 1px 5px; border-radius: 4px; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: center; }
+.hero > div { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.toc { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; list-style: none; }
+.toc a { display: block; padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--fg); font-size: 0.86rem; }
+.toc a:hover, .toc a:focus-visible { border-color: var(--plasma); outline: none; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.cols { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
+.cols.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+canvas { display: block; width: 100%; touch-action: pan-y; }
+.view3d { aspect-ratio: 4 / 3; cursor: grab; }
+.view3d:active { cursor: grabbing; }
+.cap { font-size: 0.8rem; color: var(--muted); }
+
+.eq { font: 1.02rem/1.9 var(--mono); background: var(--panel2); border-radius: 8px; padding: 10px 14px; overflow-x: auto; white-space: nowrap; }
+.eq i { font-family: var(--display); font-style: italic; }
+.frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; margin: 0 3px; }
+.frac > span:first-child { border-bottom: 1px solid currentColor; padding: 0 4px; }
+.frac > span:last-child { padding: 0 4px; }
+
+.ctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; font-size: 0.88rem; }
+.ctl input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--plasma); margin: 0; }
+.ctl output { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--muted); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+button { font: 600 0.9rem var(--body); padding: 9px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel2); color: var(--fg); cursor: pointer; }
+button.primary { background: var(--plasma); border-color: var(--plasma); color: #fff; }
+button:focus-visible, input:focus-visible, .view3d:focus-visible { outline: 2px solid var(--plasma); outline-offset: 2px; }
+
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+th, td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; color: var(--muted); font-size: 0.78rem; letter-spacing: 0.04em; text-transform: uppercase; }
+td.num, th.num { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; padding-right: 0; padding-left: 10px; }
+.scroll { overflow-x: auto; }
+.chip { display: inline-flex; align-items: center; gap: 4px; font: 500 0.78rem var(--mono); padding: 2px 7px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.chip.ok { color: var(--good); } .chip.no { color: var(--bad); }
+.big { font: 600 1.7rem/1 var(--display); font-variant-numeric: tabular-nums; }
+.readout { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; }
+
+.bars { display: flex; flex-direction: column; gap: 14px; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 15rem) minmax(0, 1fr); gap: 4px 14px; align-items: center; }
+.bar-row .name { font-size: 0.9rem; font-weight: 500; }
+.bar-row .name span { display: block; font-size: 0.78rem; font-weight: 400; color: var(--muted); }
+.track { display: flex; flex-direction: column; gap: 2px; }
+.bar { display: flex; align-items: center; gap: 8px; height: 16px; }
+.bar i { display: block; height: 100%; border-radius: 0 4px 4px 0; min-width: 2px; }
+.bar b { font: 500 0.78rem var(--mono); font-variant-numeric: tabular-nums; color: var(--fg); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.84rem; color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+.tip { position: fixed; z-index: 20; pointer-events: none; background: var(--panel); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 0.8rem; max-width: 260px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+
+.approach { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 6px 20px; padding: 14px 0; border-top: 1px solid var(--line); }
+.approach .who { font-size: 0.8rem; color: var(--muted); }
+.steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 10px; }
+.steps li::before { content: counter(s); font: 600 0.9rem var(--mono); color: var(--plasma); border: 1px solid var(--line); border-radius: 50%; width: 1.9rem; height: 1.9rem; display: grid; place-items: center; }
+pre { margin: 0; background: var(--panel2); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font: 0.82rem/1.5 var(--mono); }
+ul.plain { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 6px; max-width: 66ch; }
+details summary { cursor: pointer; font-size: 0.88rem; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .hero, .cols, .cols.even { grid-template-columns: minmax(0, 1fr); }
+  .bar-row, .approach { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <span class="kicker">Field guide · read 13 Nov 2026</span>
+    <h1>Designing the coils of a stellarator, as a machine-learning problem</h1>
+    <p class="lede">CoilStellaration asks a model to draw the magnets for a fusion device. This page explains the physics, lets you try the problem yourself, shows what others have submitted, and describes the pipeline set up in your repository.</p>
+    <ul class="toc">
+      <li><a href="#physics">Physics</a></li>
+      <li><a href="#lab">Coil lab</a></li>
+      <li><a href="#score">Score</a></li>
+      <li><a href="#board">Leaderboard</a></li>
+      <li><a href="#tried">What was tried</a></li>
+      <li><a href="#setup">Your setup</a></li>
+      <li><a href="#next">Next</a></li>
+    </ul>
+  </div>
+  <div class="stack">
+    <canvas id="hero3d" class="view3d" tabindex="0" aria-label="Rotating stellarator: a twisted plasma surface coloured by field error, surrounded by coils. Drag to rotate."></canvas>
+    <span class="cap">A 4-period plasma with 40 planar coils. Colour is how badly the coils' field misses the surface. Drag to rotate.</span>
+  </div>
+</header>
+
+<section id="physics">
+  <span class="kicker">The physics</span>
+  <h2>A plasma held by magnetic fields alone</h2>
+  <p>Fusion fuel is a gas at about 100 million degrees. No wall survives that, so the gas is held by a magnetic field: charged particles spiral along field lines, and if every field line stays on a closed doughnut-shaped surface, the particles stay in. A tokamak gets the necessary twist from a large current in the plasma. A stellarator gets it from the shape of the external coils, which makes it steady and calm, and makes the coils hard to design.</p>
+
+  <div class="cols">
+    <div class="stack">
+      <h3>Stage one: the plasma boundary</h3>
+      <p>The outermost surface of the plasma is described by a Fourier series in two angles, the short way round (θ) and the long way round (φ):</p>
+      <div class="eq"><i>R</i>(θ, φ) = Σ <i>r</i><sub>mn</sub> cos(<i>m</i>θ − <i>N</i><sub>fp</sub><i>n</i>φ) &nbsp;&nbsp; <i>Z</i>(θ, φ) = Σ <i>z</i><sub>mn</sub> sin(<i>m</i>θ − <i>N</i><sub>fp</sub><i>n</i>φ)</div>
+      <p>In this dataset every boundary is 90 numbers (two 5 × 9 tables). <i>N</i><sub>fp</sub>, the number of field periods, says how many times the shape repeats around the torus (2 to 5). Choosing these numbers for good confinement was the previous challenge, ConStellaration. Here they are given.</p>
+      <h3>Stage two: the coils</h3>
+      <p>Each coil is a closed curve carrying a current. Its shape is again a Fourier series, 45 numbers, plus one current. Only the 4 to 8 coils of one half period are stored; symmetry fills in the rest, giving 24 to 80 coils. The field they make follows from the Biot–Savart law:</p>
+      <div class="eq"><b>B</b>(<b>x</b>) = <span class="frac"><span>μ<sub>0</sub></span><span>4π</span></span> Σ<sub>coils</sub> <i>I</i> ∮ <span class="frac"><span>d<b>l</b> × (<b>x</b> − <b>x′</b>)</span><span>|<b>x</b> − <b>x′</b>|<sup>3</sup></span></span></div>
+      <p>The coils reproduce the plasma when their field is tangent to the boundary everywhere. The measure of failure is the normalized field error, with <b>n</b> the surface normal:</p>
+      <div class="eq">ε = <span class="frac"><span>|<b>B</b> · <b>n</b>|</span><span>|<b>B</b>|</span></span> &nbsp;&nbsp; ε<sub>max</sub> = max over the boundary</div>
+      <p>An average ε below about 1% is considered a good reproduction. Scaling all currents together leaves ε unchanged, so only the ratios between currents matter.</p>
+    </div>
+    <div class="panel stack">
+      <h3>The boundary changes shape as you go round</h3>
+      <canvas id="xsec" style="aspect-ratio: 1 / 1" aria-label="Animated cross-section of the plasma at a moving toroidal angle"></canvas>
+      <span class="cap" id="xsecCap">Cross-section at φ = 0°</span>
+      <label class="ctl" for="xE"><span>Rotating elongation</span><output id="xEo"></output><input id="xE" type="range" min="0" max="0.08" step="0.005" value="0.045"></label>
+      <label class="ctl" for="xD"><span>Axis excursion</span><output id="xDo"></output><input id="xD" type="range" min="0" max="0.08" step="0.005" value="0.03"></label>
+      <span class="cap">Faint outlines are the same surface at other angles within one field period. A real QI boundary uses 90 numbers; this sketch uses three.</span>
+    </div>
+  </div>
+
+  <h3>Why it is hard</h3>
+  <p>The field must be right to a percent while the coils obey three engineering limits that pull the other way. Coils that sit far from the plasma, stay apart from each other and bend gently make a worse field.</p>
+  <div class="scroll"><table>
+    <tr><th>Requirement</th><th>Direction</th><th>Engineering reason</th></tr>
+    <tr><td>Coil–coil distance <i>d</i><sub>cc</sub>/<i>a</i></td><td>at least the target</td><td>magnet size, assembly space, forces</td></tr>
+    <tr><td>Coil–plasma distance <i>d</i><sub>cp</sub>/<i>a</i></td><td>at least the target</td><td>room for blanket, shielding, vessel</td></tr>
+    <tr><td>Coil curvature <i>a</i>κ<sub>max</sub></td><td>at most the target</td><td>superconducting cable cannot bend sharply</td></tr>
+    <tr><td>Field error ε<sub>max</sub></td><td>at most the target</td><td>confinement of the plasma</td></tr>
+  </table></div>
+  <p class="small muted">Distances and curvature are measured in units of the plasma minor radius <i>a</i>. The classical route is hours of numerical optimization per design: REGCOIL for a first guess, then DESC, about 1.4 CPU-hours per coilset in this dataset.</p>
+</section>
+
+<section id="lab">
+  <span class="kicker">Simulation</span>
+  <h2>Coil lab: try the problem</h2>
+  <p>This is a small, real version of the task running in your browser. The surface colour is the field error computed with Biot–Savart from the coils you see. Start from plain circles, then press <b>Optimize coils</b> to run gradient descent on the benchmark's own violation measure, the same idea the training code uses.</p>
+  <div class="cols">
+    <div class="stack">
+      <div class="panel stack">
+        <canvas id="lab3d" class="view3d" tabindex="0" aria-label="3D view of the plasma surface coloured by field error with its coils. Drag to rotate."></canvas>
+        <div class="legend"><span><i style="background: var(--coil)"></i>the coils being designed (one half period)</span><span><i style="background: var(--coil-dim)"></i>their symmetric copies</span></div>
+      </div>
+      <div class="panel stack">
+        <h3>Field error over one field period</h3>
+        <canvas id="heat" style="aspect-ratio: 5 / 2" aria-label="Heat map of field error against toroidal and poloidal angle"></canvas>
+        <div class="legend"><span>0%</span><span id="heatBar" style="flex: 1; height: 10px; border-radius: 3px; min-width: 60px"></span><span id="heatMax"></span><span>horizontal: φ · vertical: θ</span></div>
+      </div>
+    </div>
+    <div class="stack">
+      <div class="panel stack">
+        <label class="ctl" for="cN"><span>Field periods <i>N</i><sub>fp</sub></span><output id="cNo"></output><input id="cN" type="range" min="2" max="5" step="1" value="3"></label>
+        <label class="ctl" for="cC"><span>Coils per half period</span><output id="cCo"></output><input id="cC" type="range" min="3" max="6" step="1" value="5"></label>
+        <label class="ctl" for="cE"><span>Plasma shaping</span><output id="cEo"></output><input id="cE" type="range" min="0" max="0.07" step="0.005" value="0.045"></label>
+        <label class="ctl" for="cR"><span>Starting coil radius</span><output id="cRo"></output><input id="cR" type="range" min="0.28" max="0.46" step="0.01" value="0.36"></label>
+        <label class="ctl" for="cT"><span>Field-error target</span><output id="cTo"></output><input id="cT" type="range" min="0.02" max="0.12" step="0.005" value="0.04"></label>
+        <div class="btns"><button id="run" class="primary" type="button">Optimize coils</button><button id="reset" type="button">Reset to circles</button></div>
+      </div>
+      <div class="panel stack">
+        <div class="readout"><span class="big" id="rS">–</span><span class="muted">score <i>S</i></span><span id="rStrict" class="chip no">✕ not feasible</span></div>
+        <div class="scroll"><table id="rTable">
+          <tr><th>Metric</th><th class="num">Achieved</th><th class="num">Target</th><th></th></tr>
+        </table></div>
+        <canvas id="prog" style="aspect-ratio: 3 / 1" aria-label="Maximum field error against optimizer step"></canvas>
+        <span class="cap" id="progCap">Maximum field error by optimizer step. Dashed line is the target.</span>
+      </div>
+    </div>
+  </div>
+  <p class="small muted">Simplifications: a three-number boundary, 9 numbers per coil instead of 46, equal currents, coarse grids, and finite-difference gradients. The real metric uses a 162 × 161 surface grid and 401 points per coil. Things to try: raise the shaping and watch circles fail; tighten the field target until the optimizer has to trade distance for accuracy; change the coil count.</p>
+</section>
+
+<section id="score">
+  <span class="kicker">The benchmark</span>
+  <h2>What is given, what is asked, how it is scored</h2>
+  <div class="cols even">
+    <div class="stack">
+      <p>Each instance is a boundary plus four targets. The targets are the numbers a DESC-optimized reference coilset actually achieved on that boundary, so a feasible answer always exists. Your model returns a coilset; the benchmark recomputes the four metrics on it.</p>
+      <p>For each requirement a normalized violation, a soft score, and their geometric mean:</p>
+      <div class="eq"><i>v</i><sub>i</sub> = max(0, <span class="frac"><span>shortfall<sub>i</sub></span><span>|τ<sub>i</sub>|</span></span>) &nbsp; <i>s</i><sub>i</sub> = e<sup>−<i>v</i><sub>i</sub>/α<sub>i</sub></sup> &nbsp; <i>S</i> = (<i>s</i><sub>1</sub><i>s</i><sub>2</sub><i>s</i><sub>3</sub><i>s</i><sub>4</sub>)<sup>1/4</sup></div>
+      <p>with α = 0.10 for the two distances and curvature, 0.25 for field error. The leaderboard ranks by <b>strict feasibility</b> (the share of instances where every <i>v</i><sub>i</sub> ≤ 0.001), then by the mean of <i>S</i>.</p>
+      <ul class="plain">
+        <li>Beating a target earns nothing. Missing one costs. So over-satisfying the three geometric targets is free and the whole fight is field error.</li>
+        <li>Field error is a maximum over the surface. One hot spot fails the instance.</li>
+        <li>Tracks: <code>fixed_shape</code> (3 periods, 5 coils, 2,771 instances) and <code>variable_shape</code> (17 shapes, 8,058 instances).</li>
+        <li>Strata by how accurate the reference was: tight (median target 1.5%), medium (4.5%), loose (29%).</li>
+        <li>Submission: one <code>model.onnx</code>, at most 50 MiB, run on CPU; all 10,829 runs plus scoring must finish in 4 hours.</li>
+      </ul>
+    </div>
+    <div class="panel stack">
+      <h3>Score calculator</h3>
+      <span class="cap">How far each metric misses its target, in percent of the target.</span>
+      <label class="ctl" for="s0"><span>Coil–coil distance short by</span><output id="s0o"></output><input id="s0" type="range" min="0" max="40" step="0.5" value="0"></label>
+      <label class="ctl" for="s1"><span>Coil–plasma distance short by</span><output id="s1o"></output><input id="s1" type="range" min="0" max="40" step="0.5" value="2"></label>
+      <label class="ctl" for="s2"><span>Curvature over by</span><output id="s2o"></output><input id="s2" type="range" min="0" max="40" step="0.5" value="0"></label>
+      <label class="ctl" for="s3"><span>Field error over by</span><output id="s3o"></output><input id="s3" type="range" min="0" max="300" step="1" value="25"></label>
+      <div class="readout"><span class="big" id="sS"></span><span class="muted">instance score <i>S</i></span><span id="sStrict" class="chip"></span></div>
+      <span class="cap" id="sNote"></span>
+    </div>
+  </div>
+  <h3>The data</h3>
+  <div class="scroll"><table>
+    <tr><th>Table</th><th class="num">Size</th><th>Content</th><th>Needed</th></tr>
+    <tr><td><code>results</code></td><td class="num">310 MB</td><td>one row per sample: ids, achieved metrics, track and stratum flags</td><td>yes</td></tr>
+    <tr><td><code>coilsets</code></td><td class="num">2.4 GB</td><td>coil Fourier coefficients and currents</td><td>yes</td></tr>
+    <tr><td><code>constellaration/data</code></td><td class="num">600 MB</td><td>the plasma boundaries</td><td>yes</td></tr>
+    <tr><td><code>metrics</code></td><td class="num">213 GB</td><td>full per-grid-point maps</td><td>no</td></tr>
+  </table></div>
+  <p class="small muted">266,549 samples over 14,496 boundaries; 177,341 have a DESC coilset. Train and eval are split by boundary (95% / 5%), so eval boundaries are never seen in training.</p>
+</section>
+
+<section id="board">
+  <span class="kicker">Where things stand</span>
+  <h2>The leaderboard has left the paper far behind</h2>
+  <p>The paper's best baseline is strictly feasible on about 5% of instances. Public submissions are already above 97% on the fixed track. The open room is on the variable track.</p>
+  <div class="panel stack">
+    <h3>Strict feasibility by approach, all strata pooled</h3>
+    <div class="legend"><span><i style="background: var(--s1)"></i>fixed_shape</span><span><i style="background: var(--s2)"></i>variable_shape</span></div>
+    <div class="bars" id="bars"></div>
+    <details><summary>Show as a table, with the tight stratum</summary>
+      <div class="scroll"><table id="boardTable"></table></div>
+    </details>
+    <span class="cap">Source: per-model result files in <code>proxima-fusion/coilstellaration-bench-results</code>, benchmark version 1.0, read 13 Nov 2026. Hover or focus a row for the stratum breakdown.</span>
+  </div>
+</section>
+
+<section id="tried">
+  <span class="kicker">Approaches so far</span>
+  <h2>What has been tried, in order of strength</h2>
+  <div>
+    <div class="approach"><div><h3>Coefficient regression</h3><span class="who">paper baselines</span></div><p>An MLP reads the boundary and targets and is trained to reproduce the reference coil coefficients (mean squared error). Many different coilsets satisfy the same targets, so the average of valid answers is an invalid one. Median field-error violation is 2 to 3 times the target. Ensembles and residual blocks help a little.</p></div>
+    <div class="approach"><div><h3>Sized circles</h3><span class="who">phanerozoic, no learning</span></div><p>Planar circular coils, each as small as the coil–plasma target allows. This already beats every paper baseline, because the loose third of the benchmark has field-error targets so permissive that circles pass.</p></div>
+    <div class="approach"><div><h3>Direct network trained on the metrics</h3><span class="who">phanerozoic</span></div><p>A residual MLP, one forward pass, trained on the four requirements computed for its own output by a differentiable model of the metrics, with extra boundaries blended from pairs of training boundaries. Nearly perfect on loose, weak on tight.</p></div>
+    <div class="approach"><div><h3>Network plus learned corrector</h3><span class="who">phanerozoic</span></div><p>A second network reads the field error and clearances of the first network's coilset and outputs a change to it. Still no loop. Roughly triples tight-stratum feasibility over the plain network.</p></div>
+    <div class="approach"><div><h3>Optimizer inside the ONNX file</h3><span class="who">phanerozoic, current leader</span></div><p>Three stages in one graph. Starts: the paper's ensemble prediction plus the stored coilsets of the nearest training boundaries. Then a Levenberg–Marquardt optimizer written as ONNX loops, minimizing field error at 800 surface points with penalties for distance and curvature violations. Finally, circles are returned instead when they already pass. On the variable track the optimizer had to be shortened so that all runs fit into the four-hour limit, which is why it stops at 82.5%.</p></div>
+  </div>
+  <p class="small muted">The paper describes the task as a single forward pass with no optimization at inference, while the leaderboard accepts and ranks in-graph optimizers. Ask the organizers which they intend to keep; it decides whether the bar is about 98% / 83% or about 49% / 45%.</p>
+</section>
+
+<section id="setup">
+  <span class="kicker">In your repository</span>
+  <h2>What is set up, and what was verified</h2>
+  <p>Branch <code>claude/exciting-cannon-9zqvip</code> holds a package <code>coilstell</code> built around one idea: all four metrics are closed-form in the model's output, so train on the score itself.</p>
+  <div class="eq">loss = <i>w</i><sub>sup</sub> · MSE(coefficients) + Σ<sub>i</sub> <span class="frac"><span><i>v</i><sub>i</sub>(targets tightened by a margin)</span><span>α<sub>i</sub></span></span> + ½ <span class="frac"><span>mean ε</span><span>τ<sub>ε</sub></span></span></div>
+  <p>The first term is a warm-up toward the reference coils and fades to 2%. The second is the benchmark's own violation, computed on the model's coils, against targets tightened by 3% (distances, curvature) and 15% (field error) so that passing on the coarse training grid still passes on the official fine grid. The third gives a smooth signal everywhere on the surface.</p>
+  <div class="cols even">
+    <div class="stack">
+      <h3>Pipeline</h3>
+      <ol class="steps">
+        <li><div><b>Cache</b> <span class="muted small">data.py</span><br>Join the three Hugging Face tables into one 320 MB array file of 155,850 training rows. A 5% holdout of training boundaries is set aside by a salted hash; the eval split is never downloaded.</div></li>
+        <li><div><b>Physics</b> <span class="muted small">physics.py</span><br>Batched, differentiable PyTorch versions of the four metrics and the score.</div></li>
+        <li><div><b>Model</b> <span class="muted small">model.py</span><br>One residual MLP for all 17 shapes, with per-shape output scaling taken from the training coils.</div></li>
+        <li><div><b>Train</b> <span class="muted small">train.py</span><br>The loss above, on a GPU, selecting checkpoints by holdout strict feasibility.</div></li>
+        <li><div><b>Export</b> <span class="muted small">export_onnx.py</span><br>Write <code>model.onnx</code> in the leaderboard's contract and check it for every shape.</div></li>
+        <li><div><b>Score and submit</b><br>Score the holdout at official resolution, upload to a public Hugging Face repo, submit through the Space's form.</div></li>
+      </ol>
+    </div>
+    <div class="stack">
+      <h3>Verified in this session</h3>
+      <div class="scroll"><table>
+        <tr><th>Check</th><th>Result</th></tr>
+        <tr><td>Metrics against the dataset's stored DESC values</td><td>agree to about 1e-14 on three rows in double precision; within 5e-4 on four of five rows from the float32 cache. One row was 39% off and not chased down.</td></tr>
+        <tr><td>Unit tests</td><td>9 pass, including ONNX export for all shapes</td></tr>
+        <tr><td>Training signal (CPU, 1.1M-parameter model, 800 physics steps)</td><td>holdout strict feasibility 0% → 14.1% on 64 rows</td></tr>
+        <tr><td>Gradient refinement on top of the model (100 steps, 16 rows)</td><td>strict 6% → 19%, mean score 0.15 → 0.46</td></tr>
+      </table></div>
+      <h3>Not yet done</h3>
+      <ul class="plain">
+        <li>No GPU run. The Modal jobs load but have not executed on Modal.</li>
+        <li>No leaderboard submission, so no official number.</li>
+        <li>The in-graph optimizer exists only as a PyTorch prototype, not as ONNX.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Run it</h3>
+  <pre>uv sync
+uv run modal setup
+uv run modal run modal_jobs/coilstell_app.py::prepare
+uv run modal run --detach modal_jobs/coilstell_app.py::train --run v1
+uv run modal run modal_jobs/coilstell_app.py::export --run v1
+uv run modal volume get coilstellaration runs/v1/model.onnx model.onnx</pre>
+  <p class="small muted">Data goes straight into a Modal volume. Default GPU is an A10G; set <code>COILSTELL_GPU</code> to change it.</p>
+</section>
+
+<section id="next">
+  <span class="kicker">Roadmap</span>
+  <h2>Where the remaining points are</h2>
+  <ol class="steps">
+    <li><div><b>A strong direct model first.</b> A full GPU run of the score-driven training. The mark to beat without loops is 48.7% fixed, 44.6% variable.</div></li>
+    <li><div><b>Unlabeled boundaries.</b> The physics loss needs a boundary and targets, not a reference coilset. ConStellaration has about 158,000 boundaries and only 14,496 are used here; those outside the eval split can be added.</div></li>
+    <li><div><b>Self-distillation.</b> Refine the model's own predictions offline with the fast metrics, keep the ones that become feasible, train on them, repeat.</div></li>
+    <li><div><b>Short refinement in the graph, aimed at the variable track.</b> The leader's limit there is time. A better first guess means fewer optimizer steps per instance, which leaves budget for the tight instances that need it.</div></li>
+    <li><div><b>Cheap certain wins.</b> Return sized circles when they pass; evaluate several candidates in the graph and return the best.</div></li>
+  </ol>
+  <p class="small muted">Sources: arXiv:2611.12689, the <a href="https://github.com/proximafusion/coilstellaration">code</a>, the <a href="https://huggingface.co/datasets/proxima-fusion/coilstellaration">dataset</a> and the public result files. The announcement page on proximafusion.com could not be reached from this session, so deadlines or prizes stated there are not covered.</p>
+</section>
+
+</div>
+<div class="tip" id="tip" hidden></div>
+
+<script>// ---- Toy stellarator engine: boundary, coils, Biot-Savart, the four metrics ----
+const TAU = Math.PI * 2;
+const ALPHA = [0.10, 0.10, 0.10, 0.25];
+const NP = 9; // numbers per coil in this toy model
+
+function surf(b, th, ph, out) {
+  const N = b.nfp, al = th - N * ph, c = Math.cos(ph), s = Math.sin(ph);
+  const R = b.R0 + b.d * Math.cos(N * ph) + b.a * Math.cos(th) + b.e * Math.cos(al);
+  const Z = b.d * Math.sin(N * ph) + b.a * Math.sin(th) - b.e * Math.sin(al);
+  const Rt = -b.a * Math.sin(th) - b.e * Math.sin(al), Zt = b.a * Math.cos(th) - b.e * Math.cos(al);
+  const Rp = -b.d * N * Math.sin(N * ph) + b.e * N * Math.sin(al), Zp = b.d * N * Math.cos(N * ph) + b.e * N * Math.cos(al);
+  const tx = Rt * c, ty = Rt * s, tz = Zt, px = Rp * c - R * s, py = Rp * s + R * c, pz = Zp;
+  let nx = ty * pz - tz * py, ny = tz * px - tx * pz, nz = tx * py - ty * px;
+  const nn = Math.hypot(nx, ny, nz);
+  out[0] = R * c; out[1] = R * s; out[2] = Z; out[3] = nx / nn; out[4] = ny / nn; out[5] = nz / nn;
+  return out;
+}
+const minorRadius = b => Math.sqrt(Math.max(1e-6, b.a * b.a - b.e * b.e));
+
+function surfaceGrid(b, nt, np, periods) { // periods = 1 (one field period) or nfp (full torus)
+  const n = nt * np * periods, g = new Float64Array(n * 6), o = new Float64Array(6);
+  let k = 0;
+  for (let j = 0; j < np * periods; j++) for (let i = 0; i < nt; i++) {
+    surf(b, TAU * (i + 0.5) / nt, TAU / b.nfp * j / np, o);
+    for (let q = 0; q < 6; q++) g[k++] = o[q];
+  }
+  return g;
+}
+
+function initParams(NC, r) {
+  const p = new Float64Array(NC * NP);
+  for (let i = 0; i < NC; i++) p[i * NP] = r;
+  return p;
+}
+
+// Unique coil i -> S points on the curve.
+function coilPoints(b, NC, S, params, i, out) {
+  const N = b.nfp, phi0 = (i + 0.5) * Math.PI / (N * NC), q = i * NP;
+  const Rc = b.R0 + b.d * Math.cos(N * phi0), Zc = b.d * Math.sin(N * phi0);
+  for (let j = 0; j < S; j++) {
+    const s = TAU * j / S, c1 = Math.cos(s), s1 = Math.sin(s), c2 = Math.cos(2 * s), s2 = Math.sin(2 * s);
+    const rho = params[q] + params[q + 1] * c1 + params[q + 2] * s1 + params[q + 3] * c2 + params[q + 4] * s2;
+    const ph = phi0 + params[q + 5] * c1 + params[q + 6] * s1 + params[q + 7] * c2 + params[q + 8] * s2;
+    const R = Rc + rho * c1;
+    out[j * 3] = R * Math.cos(ph); out[j * 3 + 1] = R * Math.sin(ph); out[j * 3 + 2] = Zc + rho * s1;
+  }
+}
+
+// Full coilset: unique coils, their stellarator-symmetric partners (opposite current), NFP rotations.
+function buildCoils(b, NC, S, params) {
+  const N = b.nfp, total = 2 * N * NC, pts = new Float64Array(total * S * 3), sign = new Float64Array(total);
+  const tmp = new Float64Array(S * 3);
+  let c = 0;
+  for (let k = 0; k < N; k++) {
+    const ca = Math.cos(TAU * k / N), sa = Math.sin(TAU * k / N);
+    for (let m = 0; m < 2; m++) for (let i = 0; i < NC; i++) {
+      if (k === 0 && m === 0) { coilPoints(b, NC, S, params, i, tmp); pts.set(tmp, i * S * 3); }
+      const f = m ? -1 : 1, src = i * S * 3, dst = c * S * 3;
+      if (!(k === 0 && m === 0)) for (let j = 0; j < S; j++) {
+        const x = pts[src + j * 3], y = f * pts[src + j * 3 + 1], z = f * pts[src + j * 3 + 2];
+        pts[dst + j * 3] = x * ca - y * sa; pts[dst + j * 3 + 1] = x * sa + y * ca; pts[dst + j * 3 + 2] = z;
+      }
+      sign[c++] = f;
+    }
+  }
+  // segments: midpoint + I*dl
+  const M = total * S, mid = new Float64Array(M * 3), dl = new Float64Array(M * 3);
+  for (let cc = 0; cc < total; cc++) for (let j = 0; j < S; j++) {
+    const a = (cc * S + j) * 3, bb = (cc * S + (j + 1) % S) * 3;
+    for (let q = 0; q < 3; q++) { mid[a + q] = 0.5 * (pts[a + q] + pts[bb + q]); dl[a + q] = sign[cc] * (pts[bb + q] - pts[a + q]); }
+  }
+  return { pts, mid, dl, total, S, NC };
+}
+
+// |B.n|/|B| at every surface grid point.
+function fieldError(grid, coils, err) {
+  const n = grid.length / 6, M = coils.mid.length / 3, mid = coils.mid, dl = coils.dl;
+  let mx = 0, sum = 0;
+  for (let p = 0; p < n; p++) {
+    const px = grid[p * 6], py = grid[p * 6 + 1], pz = grid[p * 6 + 2];
+    let bx = 0, by = 0, bz = 0;
+    for (let m = 0; m < M; m++) {
+      const rx = px - mid[m * 3], ry = py - mid[m * 3 + 1], rz = pz - mid[m * 3 + 2];
+      const r2 = rx * rx + ry * ry + rz * rz, w = 1 / (r2 * Math.sqrt(r2));
+      const dx = dl[m * 3], dy = dl[m * 3 + 1], dz = dl[m * 3 + 2];
+      bx += (dy * rz - dz * ry) * w; by += (dz * rx - dx * rz) * w; bz += (dx * ry - dy * rx) * w;
+    }
+    const e = Math.abs(bx * grid[p * 6 + 3] + by * grid[p * 6 + 4] + bz * grid[p * 6 + 5]) / Math.hypot(bx, by, bz);
+    if (err) err[p] = e;
+    if (e > mx) mx = e; sum += e;
+  }
+  return { max: mx, mean: sum / n };
+}
+
+function geometry(b, coils, torusGrid) {
+  const S = coils.S, NC = coils.NC, pts = coils.pts, a = minorRadius(b);
+  let cc = Infinity, cp = Infinity, kap = 0;
+  for (let i = 0; i < NC; i++) {
+    for (let j = 0; j < S; j++) {
+      const o = (i * S + j) * 3, x = pts[o], y = pts[o + 1], z = pts[o + 2];
+      for (let c = 0; c < coils.total; c++) { if (c === i) continue;
+        for (let k = 0; k < S; k++) { const t = (c * S + k) * 3, d = (x - pts[t]) ** 2 + (y - pts[t + 1]) ** 2 + (z - pts[t + 2]) ** 2; if (d < cc) cc = d; } }
+      for (let g = 0; g < torusGrid.length; g += 6) { const d = (x - torusGrid[g]) ** 2 + (y - torusGrid[g + 1]) ** 2 + (z - torusGrid[g + 2]) ** 2; if (d < cp) cp = d; }
+      const p0 = (i * S + (j + S - 1) % S) * 3, p2 = (i * S + (j + 1) % S) * 3;
+      const ux = x - pts[p0], uy = y - pts[p0 + 1], uz = z - pts[p0 + 2], vx = pts[p2] - x, vy = pts[p2 + 1] - y, vz = pts[p2 + 2] - z;
+      const cr = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx);
+      const k = 2 * cr / (Math.hypot(ux, uy, uz) * Math.hypot(vx, vy, vz) * Math.hypot(ux + vx, uy + vy, uz + vz));
+      if (k > kap) kap = k;
+    }
+  }
+  return { cc: Math.sqrt(cc) / a, cp: Math.sqrt(cp) / a, kappa: kap * a };
+}
+
+function violations(m, t) { // m, t: [cc, cp, kappa, fe]
+  return [Math.max(0, (t[0] - m[0]) / t[0]), Math.max(0, (t[1] - m[1]) / t[1]), Math.max(0, (m[2] - t[2]) / t[2]), Math.max(0, (m[3] - t[3]) / t[3])];
+}
+function scoreOf(v) { let s = 0; for (let i = 0; i < 4; i++) s += v[i] / ALPHA[i]; return Math.exp(-s / 4); }
+
+// Everything for one design, for display. `g1` = field grid on one period, `gT` = coarse full torus.
+function evaluate(b, NC, S, params, g1, gT, err) {
+  const coils = buildCoils(b, NC, S, params), f = fieldError(g1, coils, err), g = geometry(b, coils, gT);
+  return { coils, m: [g.cc, g.cp, g.kappa, f.max], mean: f.mean };
+}
+function lossOf(m, mean, targets) {
+  const v = violations(m, targets); let l = 0;
+  for (let i = 0; i < 4; i++) l += v[i] / ALPHA[i];
+  return l + 0.5 * mean / targets[3];
+}
+
+// Incremental evaluator for the optimizer. A number of coil i only moves coil i and its
+// 2*NFP-1 symmetric images, and the field is a sum over coils, so a trial change
+// recomputes one family instead of the whole machine.
+function Design(b, NC, S, g1, gT) {
+  this.b = b; this.NC = NC; this.S = S; this.g1 = g1; this.gT = gT; this.n = g1.length / 6;
+  this.F = 2 * b.nfp; this.a = minorRadius(b);
+  this.fam = []; this.Bf = []; this.D = []; this.cp = new Float64Array(NC); this.kap = new Float64Array(NC);
+  this.B = new Float64Array(this.n * 3);
+}
+Design.prototype.family = function (params, i) {
+  const b = this.b, S = this.S, N = b.nfp, pts = new Float64Array(this.F * S * 3), sign = new Float64Array(this.F);
+  coilPoints(b, this.NC, S, params, i, pts);
+  let c = 0;
+  for (let k = 0; k < N; k++) { const ca = Math.cos(TAU * k / N), sa = Math.sin(TAU * k / N);
+    for (let m = 0; m < 2; m++) { const f = m ? -1 : 1;
+      if (c) for (let j = 0; j < S; j++) { const x = pts[j * 3], y = f * pts[j * 3 + 1], z = f * pts[j * 3 + 2], o = (c * S + j) * 3;
+        pts[o] = x * ca - y * sa; pts[o + 1] = x * sa + y * ca; pts[o + 2] = z; }
+      sign[c++] = f; } }
+  return { pts, sign };
+};
+Design.prototype.fieldOf = function (fam) {
+  const S = this.S, n = this.n, g = this.g1, B = new Float64Array(n * 3), M = this.F * S, mid = new Float64Array(M * 3), dl = new Float64Array(M * 3);
+  for (let c = 0; c < this.F; c++) for (let j = 0; j < S; j++) { const a = (c * S + j) * 3, bb = (c * S + (j + 1) % S) * 3;
+    for (let q = 0; q < 3; q++) { mid[a + q] = 0.5 * (fam.pts[a + q] + fam.pts[bb + q]); dl[a + q] = fam.sign[c] * (fam.pts[bb + q] - fam.pts[a + q]); } }
+  for (let p = 0; p < n; p++) { const px = g[p * 6], py = g[p * 6 + 1], pz = g[p * 6 + 2]; let bx = 0, by = 0, bz = 0;
+    for (let m = 0; m < M; m++) { const rx = px - mid[m * 3], ry = py - mid[m * 3 + 1], rz = pz - mid[m * 3 + 2], r2 = rx * rx + ry * ry + rz * rz, w = 1 / (r2 * Math.sqrt(r2)), dx = dl[m * 3], dy = dl[m * 3 + 1], dz = dl[m * 3 + 2];
+      bx += (dy * rz - dz * ry) * w; by += (dz * rx - dx * rz) * w; bz += (dx * ry - dy * rx) * w; }
+    B[p * 3] = bx; B[p * 3 + 1] = by; B[p * 3 + 2] = bz; }
+  return B;
+};
+Design.prototype.dist2 = function (A, Bp, skipFirst) { // unique coil of family A vs every coil of family Bp
+  const S = this.S; let best = Infinity;
+  for (let j = 0; j < S; j++) { const x = A.pts[j * 3], y = A.pts[j * 3 + 1], z = A.pts[j * 3 + 2];
+    for (let k = skipFirst ? S : 0; k < this.F * S; k++) { const d = (x - Bp.pts[k * 3]) ** 2 + (y - Bp.pts[k * 3 + 1]) ** 2 + (z - Bp.pts[k * 3 + 2]) ** 2; if (d < best) best = d; } }
+  return best;
+};
+Design.prototype.own = function (fam) { // coil-plasma distance^2 and max curvature of one unique coil
+  const S = this.S, p = fam.pts, g = this.gT; let cp = Infinity, kap = 0;
+  for (let j = 0; j < S; j++) { const x = p[j * 3], y = p[j * 3 + 1], z = p[j * 3 + 2];
+    for (let q = 0; q < g.length; q += 6) { const d = (x - g[q]) ** 2 + (y - g[q + 1]) ** 2 + (z - g[q + 2]) ** 2; if (d < cp) cp = d; }
+    const p0 = ((j + S - 1) % S) * 3, p2 = ((j + 1) % S) * 3, ux = x - p[p0], uy = y - p[p0 + 1], uz = z - p[p0 + 2], vx = p[p2] - x, vy = p[p2 + 1] - y, vz = p[p2 + 2] - z;
+    const k = 2 * Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / (Math.hypot(ux, uy, uz) * Math.hypot(vx, vy, vz) * Math.hypot(ux + vx, uy + vy, uz + vz));
+    if (k > kap) kap = k; }
+  return [cp, kap];
+};
+Design.prototype.fe = function (B) {
+  const g = this.g1; let mx = 0, sum = 0;
+  for (let p = 0; p < this.n; p++) { const bx = B[p * 3], by = B[p * 3 + 1], bz = B[p * 3 + 2];
+    const e = Math.abs(bx * g[p * 6 + 3] + by * g[p * 6 + 4] + bz * g[p * 6 + 5]) / Math.hypot(bx, by, bz); if (e > mx) mx = e; sum += e; }
+  return [mx, sum / this.n];
+};
+Design.prototype.setAll = function (params) {
+  const NC = this.NC; this.B.fill(0);
+  for (let i = 0; i < NC; i++) { this.fam[i] = this.family(params, i); this.Bf[i] = this.fieldOf(this.fam[i]);
+    for (let q = 0; q < this.B.length; q++) this.B[q] += this.Bf[i][q];
+    const o = this.own(this.fam[i]); this.cp[i] = o[0]; this.kap[i] = o[1]; }
+  for (let i = 0; i < NC; i++) { this.D[i] = new Float64Array(NC); for (let f = 0; f < NC; f++) this.D[i][f] = this.dist2(this.fam[i], this.fam[f], f === i); }
+  let cc = Infinity, cp = Infinity, kap = 0;
+  for (let i = 0; i < NC; i++) { for (let f = 0; f < NC; f++) cc = Math.min(cc, this.D[i][f]); cp = Math.min(cp, this.cp[i]); kap = Math.max(kap, this.kap[i]); }
+  const e = this.fe(this.B);
+  return { m: [Math.sqrt(cc) / this.a, Math.sqrt(cp) / this.a, kap * this.a, e[0]], mean: e[1] };
+};
+Design.prototype.trial = function (params, i) { // metrics if only coil i's numbers changed
+  const NC = this.NC, fam = this.family(params, i), Bi = this.fieldOf(fam), B = new Float64Array(this.B.length);
+  for (let q = 0; q < B.length; q++) B[q] = this.B[q] - this.Bf[i][q] + Bi[q];
+  let cc = Infinity, cp = Infinity, kap = 0;
+  for (let j = 0; j < NC; j++) { if (j === i) continue; cp = Math.min(cp, this.cp[j]); kap = Math.max(kap, this.kap[j]);
+    for (let f = 0; f < NC; f++) if (f !== i) cc = Math.min(cc, this.D[j][f]); }
+  for (let f = 0; f < NC; f++) cc = Math.min(cc, this.dist2(fam, f === i ? fam : this.fam[f], f === i));
+  const o = this.own(fam); cp = Math.min(cp, o[0]); kap = Math.max(kap, o[1]);
+  const e = this.fe(B);
+  return { m: [Math.sqrt(cc) / this.a, Math.sqrt(cp) / this.a, kap * this.a, e[0]], mean: e[1] };
+};
+
+// One Adam step with finite-difference gradients (the page has no autograd).
+function makeOptimizer(n) { return { m: new Float64Array(n), v: new Float64Array(n), t: 0 }; }
+function optStep(opt, design, params, targets, lr) {
+  const eps = 1e-4, base = design.setAll(params), l0 = lossOf(base.m, base.mean, targets), g = new Float64Array(params.length);
+  for (let i = 0; i < params.length; i++) {
+    params[i] += eps; const t = design.trial(params, Math.floor(i / NP)); g[i] = (lossOf(t.m, t.mean, targets) - l0) / eps; params[i] -= eps;
+  }
+  opt.t++;
+  for (let i = 0; i < params.length; i++) {
+    opt.m[i] = 0.9 * opt.m[i] + 0.1 * g[i]; opt.v[i] = 0.99 * opt.v[i] + 0.01 * g[i] * g[i];
+    params[i] -= lr * (opt.m[i] / (1 - 0.9 ** opt.t)) / (Math.sqrt(opt.v[i] / (1 - 0.99 ** opt.t)) + 1e-9);
+  }
+  return base;
+}
+</script>
+<script>
+(function () {
+  const $ = id => document.getElementById(id);
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let C = {};
+  function readColors() {
+    const cs = getComputedStyle(document.documentElement), g = k => cs.getPropertyValue(k).trim();
+    C = { fg: g('--fg'), muted: g('--muted'), line: g('--line'), panel: g('--panel'), plasma: g('--plasma'), coil: g('--coil'), coilDim: g('--coil-dim'), bad: g('--bad') };
+    const stops = [0, 1, 2, 3, 4].map(i => { const h = g('--h' + i); return [1, 3, 5].map(o => parseInt(h.slice(o, o + 2), 16)); });
+    C.heat = []; for (let i = 0; i < 64; i++) { const t = i / 63 * 4, a = Math.min(3, Math.floor(t)), f = t - a;
+      C.heat.push('rgb(' + stops[a].map((v, q) => Math.round(v + (stops[a + 1][q] - v) * f)).join(',') + ')'); }
+    $('heatBar').style.background = 'linear-gradient(90deg,' + [0, 16, 32, 48, 63].map(i => C.heat[i]).join(',') + ')';
+    dirtyAll();
+  }
+  const heatColor = t => C.heat[Math.max(0, Math.min(63, Math.round(t * 63)))];
+  function fit(cv) { const d = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight;
+    if (cv.width !== Math.round(w * d) || cv.height !== Math.round(h * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
+    const x = cv.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); return [x, w, h]; }
+
+  // ---------------- 3D view ----------------
+  function Scene(cv) { this.cv = cv; this.yaw = 0.5; this.elev = 0.62; this.drag = false; this.visible = true; this.data = null;
+    cv.addEventListener('pointerdown', e => { this.drag = true; this.px = e.clientX; this.py = e.clientY; cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener('pointermove', e => { if (!this.drag) return; this.yaw += (e.clientX - this.px) * 0.01; this.elev = Math.max(0.1, Math.min(1.5, this.elev + (e.clientY - this.py) * 0.006)); this.px = e.clientX; this.py = e.clientY; });
+    const up = () => { this.drag = false; }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') this.yaw -= 0.15; else if (e.key === 'ArrowRight') this.yaw += 0.15; else return; e.preventDefault(); });
+    new IntersectionObserver(en => { this.visible = en[0].isIntersecting; }).observe(cv);
+  }
+  Scene.prototype.set = function (b, coils, err, nt, np, scale) {
+    const N = b.nfp, cols = np * N, V = new Float32Array((cols + 1) * (nt + 1) * 3), o = new Float64Array(6);
+    for (let j = 0; j <= cols; j++) for (let i = 0; i <= nt; i++) { surf(b, TAU * i / nt, TAU / N * (j - 0.5) / np, o); const k = (j * (nt + 1) + i) * 3; V[k] = o[0]; V[k + 1] = o[1]; V[k + 2] = o[2]; }
+    this.data = { V, nt, np, cols, coils, err, scale };
+  };
+  Scene.prototype.draw = function () {
+    const d = this.data; if (!d) return; const [x, w, h] = fit(this.cv); x.clearRect(0, 0, w, h);
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), ce = Math.cos(this.elev), se = Math.sin(this.elev), sc = Math.min(w / 3.0, h / 2.25), ox = w / 2, oy = h / 2;
+    const nV = d.V.length / 3, P = new Float32Array(nV * 3);
+    const proj = (X, Y, Z, out, k) => { const xr = X * cy - Y * sy, yr = X * sy + Y * cy; out[k] = ox + xr * sc; out[k + 1] = oy - (Z * ce + yr * se) * sc; out[k + 2] = Z * se - yr * ce; };
+    for (let i = 0; i < nV; i++) proj(d.V[i * 3], d.V[i * 3 + 1], d.V[i * 3 + 2], P, i * 3);
+    const nq = d.cols * d.nt, cp = d.coils.pts, S = d.coils.S, ns = cp.length / 3, Q = new Float32Array(ns * 3);
+    for (let i = 0; i < ns; i++) proj(cp[i * 3], cp[i * 3 + 1], cp[i * 3 + 2], Q, i * 3);
+    const depth = new Float32Array(nq + ns), order = new Uint32Array(nq + ns), row = d.nt + 1;
+    for (let j = 0; j < d.cols; j++) for (let i = 0; i < d.nt; i++) { const a = (j * row + i) * 3, q = j * d.nt + i; depth[q] = (P[a + 2] + P[a + 5] + P[a + row * 3 + 2] + P[a + row * 3 + 5]) / 4; }
+    for (let i = 0; i < ns; i++) { const c = Math.floor(i / S), nx = c * S + (i - c * S + 1) % S; depth[nq + i] = (Q[i * 3 + 2] + Q[nx * 3 + 2]) / 2; }
+    for (let i = 0; i < order.length; i++) order[i] = i;
+    order.sort((a, b) => depth[a] - depth[b]);
+    x.lineJoin = 'round'; x.lineCap = 'round';
+    for (let n = 0; n < order.length; n++) { const q = order[n];
+      if (q < nq) { const j = Math.floor(q / d.nt), i = q - j * d.nt, a = (j * row + i) * 3, b2 = a + row * 3;
+        const col = heatColor(d.err[(j % d.np) * d.nt + i] / d.scale);
+        x.beginPath(); x.moveTo(P[a], P[a + 1]); x.lineTo(P[a + 3], P[a + 4]); x.lineTo(P[b2 + 3], P[b2 + 4]); x.lineTo(P[b2], P[b2 + 1]); x.closePath();
+        x.fillStyle = col; x.strokeStyle = col; x.lineWidth = 0.6; x.fill(); x.stroke();
+      } else { const i = q - nq, c = Math.floor(i / S), nx = c * S + (i - c * S + 1) % S, main = c < d.coils.NC;
+        x.beginPath(); x.moveTo(Q[i * 3], Q[i * 3 + 1]); x.lineTo(Q[nx * 3], Q[nx * 3 + 1]);
+        x.strokeStyle = main ? C.coil : C.coilDim; x.lineWidth = main ? 3 : 1.6; x.stroke(); }
+    }
+  };
+
+  // ---------------- hero ----------------
+  const hero = new Scene($('hero3d'));
+  function buildHero() { const b = { nfp: 4, R0: 1, a: 0.17, e: 0.05, d: 0.035 }, nt = 22, np = 18, g = surfaceGrid(b, nt, np, 1), err = new Float64Array(nt * np);
+    const coils = buildCoils(b, 5, 28, initParams(5, 0.37)); fieldError(g, coils, err); hero.set(b, coils, err, nt, np, 0.2); }
+
+  // ---------------- cross-section ----------------
+  let xPhase = 0;
+  function drawXsec() { const [x, w, h] = fit($('xsec')), b = { nfp: 3, R0: 1, a: 0.17, e: +$('xE').value, d: +$('xD').value }, o = new Float64Array(6);
+    $('xEo').textContent = b.e.toFixed(3); $('xDo').textContent = b.d.toFixed(3);
+    x.clearRect(0, 0, w, h); const sc = Math.min(w, h) / 0.62, X = R => w / 2 + (R - 1) * sc, Y = Z => h / 2 - Z * sc;
+    x.strokeStyle = C.line; x.lineWidth = 1; x.beginPath(); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.stroke();
+    const outline = (ph, col, lw) => { x.beginPath(); for (let i = 0; i <= 80; i++) { surf(b, TAU * i / 80, ph, o); const R = Math.hypot(o[0], o[1]); i ? x.lineTo(X(R), Y(o[2])) : x.moveTo(X(R), Y(o[2])); } x.strokeStyle = col; x.lineWidth = lw; x.stroke(); };
+    for (let k = 0; k < 6; k++) outline(TAU / 3 * k / 6, C.line, 1.2);
+    const ph = TAU / 3 * xPhase; outline(ph, C.plasma, 2.5);
+    x.fillStyle = C.muted; x.font = '11px ' + getComputedStyle(document.body).fontFamily; x.fillText('R →', w - 34, h / 2 - 6); x.fillText('Z ↑', w / 2 + 6, 14);
+    $('xsecCap').textContent = 'Cross-section at φ = ' + (ph * 180 / Math.PI).toFixed(0) + '° of a 120° field period';
+  }
+
+  // ---------------- lab ----------------
+  const lab = new Scene($('lab3d')), NT = 26, NPH = 22, SEG = 20, GEO = [0.6, 0.6, 2.5];
+  let L = null, running = false, labDirty = true, hist = [];
+  function labInit() {
+    const b = { nfp: +$('cN').value, R0: 1, a: 0.17, e: +$('cE').value, d: 0.03 }, NC = +$('cC').value;
+    L = { b, NC, params: initParams(NC, +$('cR').value), gF: surfaceGrid(b, NT, NPH, 1), g1: surfaceGrid(b, 12, 10, 1), gT: surfaceGrid(b, 16, 8, b.nfp), err: new Float64Array(NT * NPH) };
+    L.design = new Design(b, NC, SEG, L.g1, L.gT); L.opt = makeOptimizer(L.params.length); hist = []; setRunning(false); labDirty = true;
+  }
+  const targets = () => [GEO[0], GEO[1], GEO[2], +$('cT').value];
+  function setRunning(v) { running = v; $('run').textContent = v ? 'Pause' : (hist.length > 1 ? 'Continue optimizing' : 'Optimize coils'); }
+  function labLabels() { $('cNo').textContent = $('cN').value; $('cCo').textContent = $('cC').value; $('cEo').textContent = (+$('cE').value).toFixed(3);
+    $('cRo').textContent = (+$('cR').value).toFixed(2) + ' m'; $('cTo').textContent = (100 * $('cT').value).toFixed(1) + '%'; }
+  function labRefresh() {
+    const t = targets(), ev = evaluate(L.b, L.NC, SEG, L.params, L.gF, L.gT, L.err), v = violations(ev.m, t), S = scoreOf(v), scale = 3 * t[3];
+    L.ev = ev; lab.set(L.b, ev.coils, L.err, NT, NPH, scale);
+    if (!hist.length || running) hist.push(ev.m[3]);
+    $('rS').textContent = S.toFixed(3);
+    const ok = v.every(q => q <= 1e-3), st = $('rStrict'); st.className = 'chip ' + (ok ? 'ok' : 'no'); st.textContent = ok ? '✓ strictly feasible' : '✕ not feasible';
+    const names = ['Coil–coil distance', 'Coil–plasma distance', 'Max curvature', 'Max field error'], rel = ['≥', '≥', '≤', '≤'];
+    const f = (q, i) => i === 3 ? (100 * q).toFixed(2) + '%' : q.toFixed(2);
+    $('rTable').innerHTML = '<tr><th>Metric</th><th class="num">Achieved</th><th class="num">Target</th><th></th></tr>' + names.map((n, i) =>
+      '<tr><td>' + n + '</td><td class="num">' + f(ev.m[i], i) + '</td><td class="num">' + rel[i] + ' ' + f(t[i], i) + '</td><td><span class="chip ' + (v[i] <= 1e-3 ? 'ok">✓ met' : 'no">✕ missed') + '</span></td></tr>').join('');
+    $('heatMax').textContent = (100 * scale).toFixed(0) + '%+';
+    drawHeat(); drawProg();
+  }
+  function drawHeat() { const [x, w, h] = fit($('heat')), cw = w / NPH, ch = h / NT, sc = 3 * targets()[3];
+    for (let j = 0; j < NPH; j++) for (let i = 0; i < NT; i++) { x.fillStyle = heatColor(L.err[j * NT + i] / sc); x.fillRect(Math.floor(j * cw), Math.floor(h - (i + 1) * ch), Math.ceil(cw), Math.ceil(ch)); } }
+  function drawProg() { const [x, w, h] = fit($('prog')), t = targets()[3], pad = 30, top = Math.max(t * 1.5, ...hist) * 1.08, n = Math.max(20, hist.length - 1);
+    x.clearRect(0, 0, w, h); const X = i => pad + i / n * (w - pad - 8), Y = v => 6 + (1 - v / top) * (h - 24);
+    x.strokeStyle = C.line; x.lineWidth = 1; x.beginPath(); x.moveTo(pad, Y(0)); x.lineTo(w - 8, Y(0)); x.stroke();
+    x.setLineDash([4, 4]); x.strokeStyle = C.muted; x.beginPath(); x.moveTo(pad, Y(t)); x.lineTo(w - 8, Y(t)); x.stroke(); x.setLineDash([]);
+    x.fillStyle = C.muted; x.font = '10px ' + getComputedStyle(document.body).fontFamily; x.textAlign = 'right'; x.fillText((100 * top).toFixed(0) + '%', pad - 4, 12); x.fillText('0', pad - 4, Y(0) + 3);
+    x.fillText((100 * t).toFixed(1) + '%', pad - 4, Y(t) + 3); x.textAlign = 'left'; x.fillText('step ' + (hist.length - 1), w - 60, h - 2);
+    x.strokeStyle = C.plasma; x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath(); hist.forEach((v, i) => i ? x.lineTo(X(i), Y(v)) : x.moveTo(X(i), Y(v))); x.stroke();
+    const last = hist.length - 1; x.fillStyle = C.plasma; x.beginPath(); x.arc(X(last), Y(hist[last]), 4, 0, TAU); x.fill();
+    $('progCap').textContent = 'Maximum field error by optimizer step: now ' + (100 * hist[last]).toFixed(2) + '%. Dashed line is the target.';
+  }
+  ['cN', 'cC', 'cE', 'cR'].forEach(id => $(id).addEventListener('input', () => { labLabels(); labInit(); }));
+  $('cT').addEventListener('input', () => { labLabels(); labDirty = true; });
+  $('reset').addEventListener('click', labInit);
+  $('run').addEventListener('click', () => setRunning(!running));
+  const tip = $('tip');
+  function showTip(html, e) { tip.innerHTML = html; tip.hidden = false; const r = tip.getBoundingClientRect();
+    tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, e.clientX + 14)) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - r.height - 8, e.clientY + 14)) + 'px'; }
+  $('heat').addEventListener('pointermove', e => { const r = e.target.getBoundingClientRect(), j = Math.min(NPH - 1, Math.floor((e.clientX - r.left) / r.width * NPH)), i = Math.min(NT - 1, Math.floor((1 - (e.clientY - r.top) / r.height) * NT));
+    if (i < 0 || j < 0) return; showTip('field error <b>' + (100 * L.err[j * NT + i]).toFixed(2) + '%</b><br>θ ' + ((i + 0.5) / NT * 360).toFixed(0) + '°, φ ' + (j / NPH * 360 / L.b.nfp).toFixed(0) + '°', e); });
+  $('heat').addEventListener('pointerleave', () => { tip.hidden = true; });
+
+  // ---------------- score calculator ----------------
+  function scoreCalc() { const v = [0, 1, 2, 3].map(i => +$('s' + i).value / 100); v.forEach((q, i) => { $('s' + i + 'o').textContent = (100 * q).toFixed(1) + '%'; });
+    const S = scoreOf(v), ok = v.every(q => q <= 1e-3), c = $('sStrict'); $('sS').textContent = S.toFixed(3);
+    c.className = 'chip ' + (ok ? 'ok' : 'no'); c.textContent = ok ? '✓ strictly feasible' : '✕ not strictly feasible';
+    $('sNote').textContent = 'Per-metric scores: ' + v.map((q, i) => Math.exp(-q / ALPHA[i]).toFixed(2)).join(' · ') + '. A 10% miss on a distance or 25% on field error costs a factor 1/e on that metric.'; }
+  [0, 1, 2, 3].forEach(i => $('s' + i).addEventListener('input', scoreCalc));
+
+  // ---------------- leaderboard ----------------
+  const BOARD = [
+    { n: 'Optimizer in the ONNX graph', s: 'fixed-shape file · 3.4 s per instance', f: 97.6, v: null, ft: 97.1, vt: null, d: 'fixed: loose 99.2 · medium 96.2 · tight 97.1' },
+    { n: 'Optimizer in the ONNX graph', s: 'all-shapes file · 0.6 s per instance', f: 85.1, v: 82.5, ft: 75.8, vt: 73.3, d: 'variable: loose 95.1 · medium 79.2 · tight 73.3' },
+    { n: 'Network + learned corrector', s: 'no loop · 0.06–0.16 s', f: 61.8, v: 54.0, ft: 34.7, vt: 19.9, d: 'fixed: loose 93.9 · medium 51.2 · tight 34.7<br>variable: loose 94.3 · medium 47.7 · tight 19.9' },
+    { n: 'Direct network', s: 'one forward pass · 1–4 ms', f: 48.7, v: 44.6, ft: 11.9, vt: 5.5, d: 'fixed: loose 92.9 · medium 33.8 · tight 11.9<br>variable: loose 93.2 · medium 35.0 · tight 5.5' },
+    { n: 'Sized circles', s: 'no learning', f: 16.5, v: 11.9, ft: 0, vt: 0, d: 'fixed: loose 44.4 · medium 0 · tight 0<br>variable: loose 35.4 · medium 0.04 · tight 0' },
+    { n: 'Paper baselines (best)', s: 'coefficient regression', f: 5.1, v: 3.2, ft: 0, vt: 0, d: 'fixed: loose 13.4 · medium 0.6 · tight 0<br>variable: loose 9.3 · medium 0.3 · tight 0' }
+  ];
+  const pc = q => q == null ? '–' : q.toFixed(1) + '%';
+  $('bars').innerHTML = BOARD.map((r, i) => '<div class="bar-row" tabindex="0" data-i="' + i + '"><div class="name">' + r.n + '<span>' + r.s + '</span></div><div class="track">' +
+    '<div class="bar"><i style="width:' + r.f * 0.86 + '%;background:var(--s1)"></i><b>' + pc(r.f) + '</b></div>' +
+    (r.v == null ? '<div class="bar"><b class="muted" style="font-weight:400">not entered on variable_shape</b></div>' : '<div class="bar"><i style="width:' + r.v * 0.86 + '%;background:var(--s2)"></i><b>' + pc(r.v) + '</b></div>') + '</div></div>').join('');
+  $('boardTable').innerHTML = '<tr><th>Entry</th><th class="num">Fixed</th><th class="num">Fixed, tight</th><th class="num">Variable</th><th class="num">Variable, tight</th></tr>' +
+    BOARD.map(r => '<tr><td>' + r.n + '<br><span class="muted small">' + r.s + '</span></td><td class="num">' + pc(r.f) + '</td><td class="num">' + pc(r.ft) + '</td><td class="num">' + pc(r.v) + '</td><td class="num">' + pc(r.vt) + '</td></tr>').join('');
+  document.querySelectorAll('.bar-row').forEach(el => { const r = BOARD[+el.dataset.i], html = '<b>' + r.n + '</b><br>strict feasibility by stratum, %<br>' + r.d;
+    el.addEventListener('pointermove', e => showTip(html, e)); el.addEventListener('pointerleave', () => { tip.hidden = true; });
+    el.addEventListener('focus', () => { const b = el.getBoundingClientRect(); showTip(html, { clientX: b.left + 20, clientY: b.bottom - 6 }); }); el.addEventListener('blur', () => { tip.hidden = true; }); });
+
+  // ---------------- loop ----------------
+  let xDirty = true; function dirtyAll() { labDirty = true; xDirty = true; }
+  ['xE', 'xD'].forEach(id => $(id).addEventListener('input', () => { xDirty = true; }));
+  let xVisible = true; new IntersectionObserver(en => { xVisible = en[0].isIntersecting; }).observe($('xsec'));
+  let last = performance.now();
+  function frame(now) { const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (running && lab.visible) { const lr = 0.003 / (1 + L.opt.t / 150); optStep(L.opt, L.design, L.params, targets(), lr); labDirty = true; if (L.opt.t >= 400) setRunning(false); }
+    if (labDirty) { labRefresh(); labDirty = false; }
+    for (const s of [hero, lab]) if (s.visible) { if (!reduced && !s.drag) s.yaw += dt * 0.12; s.draw(); }
+    if (xVisible && (!reduced || xDirty)) { if (!reduced) xPhase = (xPhase + dt * 0.12) % 1; drawXsec(); xDirty = false; }
+    requestAnimationFrame(frame);
+  }
+  readColors(); buildHero(); labLabels(); labInit(); scoreCalc();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', readColors);
+  new MutationObserver(readColors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  addEventListener('resize', dirtyAll);
+  requestAnimationFrame(frame);
+})();
+</script>
