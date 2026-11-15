@@ -1,0 +1,295 @@
+<div id="viewPrimer" hidden>
+<header class="phead">
+  <span class="kicker">Primer · no background needed</span>
+  <h1>The basics, one idea at a time</h1>
+  <p class="lede">Nine short steps from "what is a wave" to reading the 90 numbers that describe a stellarator's plasma. Every step has something to drag. Take them in order; each one builds on the one before.</p>
+  <ol class="pnav">
+    <li><a href="#primer-1">1 · Why numbers</a></li>
+    <li><a href="#primer-2">2 · Waves</a></li>
+    <li><a href="#primer-3">3 · Circles</a></li>
+    <li><a href="#primer-4">4 · A slice</a></li>
+    <li><a href="#primer-5">5 · Two angles</a></li>
+    <li><a href="#primer-6">6 · Twisting</a></li>
+    <li><a href="#primer-7">7 · Sections</a></li>
+    <li><a href="#primer-8">8 · The 90 numbers</a></li>
+    <li><a href="#primer-9">9 · Coils</a></li>
+    <li><a href="#primer-words">Glossary</a></li>
+    <li><a href="#primer-quiz">Check yourself</a></li>
+  </ol>
+</header>
+
+<section id="primer-1">
+  <span class="kicker">Step 1 of 9</span>
+  <h2>Why describe a shape with numbers?</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>A stellarator holds a cloud of gas hotter than the centre of the Sun inside a magnetic cage. The gas, called plasma, settles into the shape of a twisted, bumpy donut. Building the machine starts with describing that shape exactly.</p>
+      <p>You could list millions of points on the surface, but that is clumsy and hard to change. Instead, physicists write a short recipe: start from a plain donut, then widen it here, squash it there, twist it a little as you go round. The recipe is a list of amounts. Change one amount and the shape changes smoothly.</p>
+      <p>The mathematical name for this kind of recipe is a <b>Fourier series</b>. The 90 numbers per boundary in the dataset are the amounts in that recipe.</p>
+    </div>
+    <div class="stack">
+      <div class="analogy"><span class="kicker">Analogy</span><p>A music equalizer. A song can be rebuilt from pure tones at different volumes: some bass, some middle, a bit of treble. The sliders are the amounts. A Fourier series does the same for shapes. The "tones" are simple waves, and the numbers say how much of each to use.</p></div>
+      <div class="flow">
+        <div class="flowbox"><span class="kicker">Previous challenge</span><b>ConStellaration</b><span>Choose the plasma shape: the 90 numbers.</span></div>
+        <div class="flowarrow" aria-hidden="true">→</div>
+        <div class="flowbox"><span class="kicker">This challenge</span><b>CoilStellaration</b><span>Given the shape, design the coils that hold it: 46 numbers per coil.</span></div>
+      </div>
+      <p class="small muted">Like an architect who draws a building and an engineer who designs the steel frame that makes it stand. This benchmark is the engineer's job.</p>
+    </div>
+  </div>
+</section>
+
+<section id="primer-2">
+  <span class="kicker">Step 2 of 9</span>
+  <h2>Waves are the ingredients</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>The basic ingredient is the cosine wave, written <b>cos</b>. As an angle θ goes once round, from 0° to 360°, cos θ rises and falls exactly once, between +1 and −1.</p>
+      <p>cos 2θ does the same thing twice in one turn, cos 3θ three times. That count is called <b>m</b>. It is the ingredient's name: m = 1 is the slowest wave, higher m are faster wiggles.</p>
+      <p>The number in front of each wave is <b>how much</b> of it you use. 0 means leave it out; a negative number flips the wave upside down.</p>
+      <p>Add a few together and you get a new, more complicated wave. Low m sets the broad form; high m adds fine detail, like bass and treble.</p>
+      <div class="analogy"><span class="kicker">Try it</span><p>Move the sliders until the thick line covers the dashed target. Then press <b>New target</b>.</p></div>
+      <p class="small muted">You will also meet <b>sin</b>. It is the same wave as cos, slid a quarter turn along.</p>
+    </div>
+    <div class="panel stack">
+      <div class="legend"><span><i style="background: var(--s1)"></i>m = 1</span><span><i style="background: var(--s2)"></i>m = 2</span><span><i style="background: var(--s3)"></i>m = 3</span><span><i style="background: var(--s4)"></i>m = 4</span><span><i style="background: var(--fg)"></i>their sum</span><span><i class="dash"></i>target</span></div>
+      <canvas id="pWave" style="aspect-ratio: 5 / 2.6" aria-label="Wave builder: four cosine waves, their sum and a target wave"></canvas>
+      <div class="eq small" id="wEq"></div>
+      <div class="grid2">
+        <label class="ctl" for="wa1"><span>amount of cos θ</span><output id="wa1o"></output><input id="wa1" type="range" min="-1" max="1" step="0.05" value="0.6"></label>
+        <label class="ctl" for="wa2"><span>amount of cos 2θ</span><output id="wa2o"></output><input id="wa2" type="range" min="-1" max="1" step="0.05" value="0"></label>
+        <label class="ctl" for="wa3"><span>amount of cos 3θ</span><output id="wa3o"></output><input id="wa3" type="range" min="-1" max="1" step="0.05" value="0"></label>
+        <label class="ctl" for="wa4"><span>amount of cos 4θ</span><output id="wa4o"></output><input id="wa4" type="range" min="-1" max="1" step="0.05" value="0"></label>
+      </div>
+      <div class="readout"><span class="big" id="wMatch"></span><span class="muted">match with the target</span><span id="wChip" class="chip no"></span></div>
+      <div class="btns"><button id="wNew" type="button">New target</button><button id="wZero" type="button">Set all to 0</button></div>
+    </div>
+  </div>
+</section>
+
+<section id="primer-3">
+  <span class="kicker">Step 3 of 9</span>
+  <h2>Circles are made of cos and sin</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>Why these waves? Because they are what a circle looks like from the side.</p>
+      <p>Picture the tip of a clock hand going round. Watch only how far right or left the tip is: it swings like <b>cos θ</b>. Watch only its height: it rises and falls like <b>sin θ</b>.</p>
+      <p>So a circle of radius <i>a</i> is two waves: horizontal position = <i>a</i> cos θ, height = <i>a</i> sin θ.</p>
+      <p>For a slice through a donut, measure the horizontal position <b>R</b> from the machine's central pole and the height <b>Z</b> from the middle plane. A circular slice whose centre sits <i>R</i><sub>0</sub> from the pole is</p>
+      <div class="eq"><i>R</i>(θ) = <i>R</i><sub>0</sub> + <i>a</i> cos θ &nbsp;&nbsp;&nbsp; <i>Z</i>(θ) = <i>a</i> sin θ</div>
+      <p>That is already a tiny version of the dataset's equation, with two numbers: <i>R</i><sub>0</sub> and <i>a</i>.</p>
+    </div>
+    <div class="panel stack">
+      <canvas id="pClock" style="aspect-ratio: 2.4 / 1" aria-label="A rotating clock hand; its horizontal shadow traces cos and its height traces sin"></canvas>
+      <div class="legend"><span><i style="background: var(--s1)"></i>cos θ: how far right the tip is</span><span><i style="background: var(--s2)"></i>sin θ: how high the tip is</span></div>
+      <label class="ctl" for="kT"><span>Angle θ</span><output id="kTo"></output><input id="kT" type="range" min="0" max="360" step="1" value="60"></label>
+      <div class="btns"><button id="kPlay" type="button">Pause</button></div>
+      <span class="cap" id="kVal"></span>
+    </div>
+  </div>
+</section>
+
+<section id="primer-4">
+  <span class="kicker">Step 4 of 9</span>
+  <h2>Shaping a slice</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>Add more cos waves to R and more sin waves to Z, and the circle bends into other shapes. Each number is a length in metres; the machines in this dataset are scaled so that <i>R</i><sub>0</sub> = 1 m.</p>
+      <p>Making the R and Z sizes different (<i>r</i><sub>1</sub> ≠ <i>z</i><sub>1</sub>) squashes the circle into an ellipse. Small m = 2 and m = 3 amounts make D shapes, beans, triangles and squares.</p>
+      <p>You do not need to remember which numbers make which shape. The point is that a handful of numbers already describes a wide range of smooth closed curves, and nudging a number nudges the shape.</p>
+      <p class="small muted">The small labels on the curve mark θ = 0°, 90°, 180° and 270°: where you are as you walk once round the slice.</p>
+    </div>
+    <div class="panel stack">
+      <div class="btns" id="shPresets">
+        <button type="button" data-p="circle">Circle</button><button type="button" data-p="ellipse">Ellipse</button><button type="button" data-p="d">D shape</button><button type="button" data-p="bean">Bean</button><button type="button" data-p="triangle">Triangle</button><button type="button" data-p="square">Square</button>
+      </div>
+      <canvas id="pShape" style="aspect-ratio: 4 / 3" aria-label="A cross-section shape built from the numbers below"></canvas>
+      <div class="eq small" id="shEq"></div>
+      <div class="grid2">
+        <label class="ctl" for="sh_r1"><span><i>r</i><sub>1</sub> (R, m = 1)</span><output id="sh_r1o"></output><input id="sh_r1" type="range" min="0.05" max="0.35" step="0.005" value="0.2"></label>
+        <label class="ctl" for="sh_z1"><span><i>z</i><sub>1</sub> (Z, m = 1)</span><output id="sh_z1o"></output><input id="sh_z1" type="range" min="0.05" max="0.35" step="0.005" value="0.2"></label>
+        <label class="ctl" for="sh_r2"><span><i>r</i><sub>2</sub> (R, m = 2)</span><output id="sh_r2o"></output><input id="sh_r2" type="range" min="-0.08" max="0.08" step="0.005" value="0"></label>
+        <label class="ctl" for="sh_z2"><span><i>z</i><sub>2</sub> (Z, m = 2)</span><output id="sh_z2o"></output><input id="sh_z2" type="range" min="-0.08" max="0.08" step="0.005" value="0"></label>
+        <label class="ctl" for="sh_r3"><span><i>r</i><sub>3</sub> (R, m = 3)</span><output id="sh_r3o"></output><input id="sh_r3" type="range" min="-0.08" max="0.08" step="0.005" value="0"></label>
+        <label class="ctl" for="sh_z3"><span><i>z</i><sub>3</sub> (Z, m = 3)</span><output id="sh_z3o"></output><input id="sh_z3" type="range" min="-0.08" max="0.08" step="0.005" value="0"></label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="primer-5">
+  <span class="kicker">Step 5 of 9</span>
+  <h2>A donut needs two directions</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>A slice is flat. The whole plasma surface is a donut, and naming a point on a donut takes two angles, the way latitude and longitude name a point on Earth.</p>
+      <p><b>θ (theta)</b> goes the short way, around the tube. Think of wrapping tape around a garden hose.</p>
+      <p><b>φ (phi)</b> goes the long way, around the hole. Think of running laps on a circular track.</p>
+      <p>Fix φ and let θ run: you trace one slice, the curve from step 4. Fix θ and let φ run: you trace a loop all the way round the machine.</p>
+      <p>If every slice is the same, the donut is plain, like a bagel; a tokamak is close to that. A stellarator's slices change as you go round, and that change is what the next step adds.</p>
+    </div>
+    <div class="panel stack">
+      <canvas id="pTorus" class="view3d" tabindex="0" aria-label="A donut with the two angle directions drawn on it. Drag to rotate."></canvas>
+      <div class="legend"><span><i style="background: var(--s1)"></i>θ: the short way, around the tube</span><span><i style="background: var(--s2)"></i>φ: the long way, around the hole</span><span><i style="background: var(--fg); border-radius: 50%"></i>the point (θ, φ)</span></div>
+      <div class="grid2">
+        <label class="ctl" for="tTh"><span>θ, around the tube</span><output id="tTho"></output><input id="tTh" type="range" min="0" max="360" step="1" value="60"></label>
+        <label class="ctl" for="tPh"><span>φ, around the machine</span><output id="tPho"></output><input id="tPh" type="range" min="0" max="360" step="1" value="40"></label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="primer-6">
+  <span class="kicker">Step 6 of 9</span>
+  <h2>Letting the shape change as you go round</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>To make each slice different, the wave has to depend on both angles. The dataset uses waves of the form</p>
+      <div class="eq">cos(<i>m</i> θ − <i>n</i> · <i>N</i><sub>fp</sub> · φ)</div>
+      <p><b>m</b> still counts bumps around the tube. The new number <b>n</b> says how many times that bump pattern turns as you travel along one section of the machine. <i>N</i><sub>fp</sub> is the number of sections; step 7 explains it.</p>
+      <p><b>n = 0</b>: the bumps sit in the same place in every slice. The machine looks the same all the way round.</p>
+      <p><b>n ≠ 0</b>: the bumps slide around the tube as you travel. The shape twists, like fusilli pasta or a barber's pole. The sign of n sets the direction of the twist.</p>
+      <p>The flat map is the donut cut open and unrolled, like peeling the label off a tin can: left to right is φ, bottom to top is θ. With n = 0 the stripes run straight across; with n ≠ 0 they tilt.</p>
+      <p class="small muted">To keep the picture clean, this widget pushes the surface straight in or out by one wave. The dataset writes shapes with separate R and Z tables (step 8), where one bump pattern spreads over neighbouring rows, but m and n mean the same thing there.</p>
+    </div>
+    <div class="panel stack">
+      <div class="btns" id="moPresets">
+        <button type="button" data-p="0,0,0">Plain donut</button><button type="button" data-p="2,0,0.06">Squashed</button><button type="button" data-p="2,1,0.06">Rotating ellipse</button><button type="button" data-p="1,1,0.06">Wobbling centre</button><button type="button" data-p="3,1,0.05">Twisting triangle</button><button type="button" data-p="0,1,0.06">Swelling</button>
+      </div>
+      <canvas id="pMode" class="view3d" tabindex="0" aria-label="A donut deformed by one wave. Drag to rotate."></canvas>
+      <div class="legend"><span><i style="background: var(--s2)"></i>pushed outward</span><span><i style="background: var(--s1)"></i>pulled inward</span></div>
+      <div class="stack" style="gap: 4px">
+        <span class="cap">Unrolled donut: φ left to right (whole machine), θ bottom to top</span>
+        <canvas id="pMap" style="aspect-ratio: 3.2 / 1" aria-label="The donut surface unrolled into a rectangle, showing the wave as stripes"></canvas>
+      </div>
+      <div class="stack" style="gap: 4px">
+        <span class="cap">Five slices across one section. The dot marks the biggest bump.</span>
+        <canvas id="pStrip" style="aspect-ratio: 5 / 1.25" aria-label="Five cross-sections showing how the bumps move"></canvas>
+      </div>
+      <div class="grid2">
+        <label class="ctl" for="moM"><span>m, bumps around the tube</span><output id="moMo"></output><input id="moM" type="range" min="0" max="4" step="1" value="2"></label>
+        <label class="ctl" for="moN"><span>n, turns per section</span><output id="moNo"></output><input id="moN" type="range" min="-2" max="2" step="1" value="1"></label>
+        <label class="ctl" for="moA"><span>amount</span><output id="moAo"></output><input id="moA" type="range" min="0" max="0.08" step="0.005" value="0.06"></label>
+        <label class="ctl" for="moF"><span><i>N</i><sub>fp</sub>, sections</span><output id="moFo"></output><input id="moF" type="range" min="2" max="5" step="1" value="3"></label>
+      </div>
+      <p class="small" id="moDesc"></p>
+    </div>
+  </div>
+</section>
+
+<section id="primer-7">
+  <span class="kicker">Step 7 of 9</span>
+  <h2><i>N</i><sub>fp</sub>: identical sections</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>Stellarators are built from identical sections, like slices of a pie or the horses on a carousel. <i>N</i><sub>fp</sub>, the number of <b>field periods</b>, is how many sections there are: 2 to 5 in this dataset.</p>
+      <p>Walk 360° ÷ <i>N</i><sub>fp</sub> around the machine and everything looks exactly as it did where you started. That is why the formula multiplies φ by <i>N</i><sub>fp</sub>: every section repeats the same pattern.</p>
+      <p>Each section also has a mirror symmetry: its second half is its first half flipped over. This is called <b>stellarator symmetry</b>, and it is why R uses only cos waves and Z only sin waves.</p>
+      <p>The practical result: you only design the coils of one half-section. The rest are copies. In the benchmark you design 4 to 8 coils, and symmetry turns them into 24 to 80.</p>
+    </div>
+    <div class="panel stack">
+      <canvas id="pTop" style="aspect-ratio: 1 / 1; max-width: 440px; margin: 0 auto" aria-label="The machine seen from above, divided into identical sections, with coils"></canvas>
+      <div class="legend"><span><i style="background: var(--coil)"></i>coils you design (one half-section)</span><span><i style="background: var(--coil-dim)"></i>copies made by symmetry</span><span><i style="background: var(--panel2); border: 1px solid var(--line)"></i>the half-section</span></div>
+      <div class="grid2">
+        <label class="ctl" for="tpN"><span><i>N</i><sub>fp</sub>, sections</span><output id="tpNo"></output><input id="tpN" type="range" min="2" max="5" step="1" value="3"></label>
+        <label class="ctl" for="tpC"><span>coils per half-section</span><output id="tpCo"></output><input id="tpC" type="range" min="4" max="8" step="1" value="5"></label>
+      </div>
+      <p class="small" id="tpRead"></p>
+    </div>
+  </div>
+</section>
+
+<section id="primer-8">
+  <span class="kicker">Step 8 of 9</span>
+  <h2>Reading the 90 numbers</h2>
+  <div class="stack">
+    <p>Now the full equation should read as a recipe:</p>
+    <div class="eq"><i>R</i>(θ, φ) = Σ <i>r</i><sub>mn</sub> cos(<i>m</i>θ − <i>N</i><sub>fp</sub><i>n</i>φ) &nbsp;&nbsp; <i>Z</i>(θ, φ) = Σ <i>z</i><sub>mn</sub> sin(<i>m</i>θ − <i>N</i><sub>fp</sub><i>n</i>φ)</div>
+    <p><b>Σ</b> means "add up": one wave for every pair (m, n), each multiplied by its amount. R gets cos waves with amounts <i>r</i><sub>mn</sub>; Z gets sin waves with amounts <i>z</i><sub>mn</sub>.</p>
+    <p>In the dataset m runs from 0 to 4 (5 rows) and n from −4 to 4 (9 columns). That is a 5 × 9 table for R and another for Z: <b>90 numbers</b>. Nine cells are always zero because they would repeat other cells, so 81 carry information.</p>
+    <p>The biggest number, r at (m = 0, n = 0), is the major radius <i>R</i><sub>0</sub> = 1 m: the size of the whole donut. The next ones, r and z at (m = 1, n = 0), are the thickness of the tube. (z is negative there; that only means θ runs clockwise. The shape is the same.) Everything else is a correction of a few millimetres to a few centimetres, and those corrections are what make it a stellarator.</p>
+    <p>Below is a real boundary from the training set, in millimetres. Click a cell to remove that ingredient and watch what changes. <b>Build it up</b> adds the ingredients one at a time, biggest first.</p>
+  </div>
+  <div class="cols">
+    <div class="panel stack">
+      <div class="seg" id="rbPick" role="group" aria-label="Choose an example boundary"><span class="small muted">Example with</span><button type="button" data-n="2">N<sub>fp</sub> = 2</button><button type="button" data-n="3" aria-pressed="true">3</button><button type="button" data-n="4">4</button><button type="button" data-n="5">5</button></div>
+      <canvas id="pReal" class="view3d" tabindex="0" aria-label="A real plasma boundary from the dataset, drawn from the numbers in the tables. Drag to rotate."></canvas>
+      <canvas id="pRealX" style="aspect-ratio: 2.2 / 1" aria-label="Two slices of the boundary: the full recipe dashed, the current recipe solid"></canvas>
+      <div class="legend"><span><i class="dash"></i>all 81 numbers</span><span><i style="background: var(--plasma)"></i>the cells switched on</span></div>
+    </div>
+    <div class="stack">
+      <div class="readout"><span class="big" id="rbCount"></span><span class="muted" id="rbCountL">numbers in use</span></div>
+      <div class="btns"><button id="rbBuild" type="button" class="primary">Build it up</button><button id="rbTop" type="button">Keep the 5 biggest</button><button id="rbAll" type="button">Use all</button></div>
+      <h3>R table: amounts <i>r</i><sub>mn</sub> of cos waves, in mm</h3>
+      <div class="scroll"><table class="coef" id="rbR"></table></div>
+      <h3>Z table: amounts <i>z</i><sub>mn</sub> of sin waves, in mm</h3>
+      <div class="scroll"><table class="coef" id="rbZ"></table></div>
+      <p class="small muted">Rows: m, bumps around the tube. Columns: n, turns per section (the sign is the direction). A dash marks a cell that is always zero. Cell colour: orange positive, blue negative, stronger for larger amounts.</p>
+    </div>
+  </div>
+</section>
+
+<section id="primer-9">
+  <span class="kicker">Step 9 of 9</span>
+  <h2>Where the coils come in</h2>
+  <div class="cols">
+    <div class="stack">
+      <p>A coil is a closed loop of wire, so the same trick describes it, with a single angle <i>s</i> that runs once along the wire:</p>
+      <div class="eq"><i>x</i>(<i>s</i>) = <i>X</i><sub>0</sub> + Σ<sub>k</sub> (<i>X</i><sub>k</sub><sup>c</sup> cos <i>ks</i> + <i>X</i><sub>k</sub><sup>s</sup> sin <i>ks</i>), &nbsp; the same for <i>y</i> and <i>z</i>, k up to 7</div>
+      <p>That is 15 numbers for each of x, y and z, plus the current in the wire: <b>46 numbers per coil</b>.</p>
+      <p>An electric current makes a magnetic field around its wire; you can see it swing a compass needle. Many coils together make the field that holds the plasma.</p>
+      <p>The goal is a field that flows along the plasma surface and never pokes through it, like water flowing along the inside of a pipe without leaking through the wall. How much it pokes through is the <b>field error</b>:</p>
+      <div class="eq">ε = <span class="frac"><span>|<b>B</b> · <b>n</b>|</span><span>|<b>B</b>|</span></span></div>
+      <p><b>B</b> is the direction of the field and <b>n</b> is an arrow pointing straight out of the surface. <b>B</b> · <b>n</b> measures how much of B points along n. Zero means the field runs perfectly along the surface. In the benchmark the worst spot must stay below a target, often 1 to 5%.</p>
+      <p>So the model's job, in one line: read the 90 boundary numbers and the 4 targets, and write 46 numbers for each coil.</p>
+    </div>
+    <div class="panel stack">
+      <canvas id="pFlux" style="aspect-ratio: 4 / 3" aria-label="A slice of the plasma with field arrows; darker arrows poke through the surface more"></canvas>
+      <div class="legend"><span>runs along</span><span id="fxBar" style="flex: 1; height: 10px; border-radius: 3px; min-width: 60px"></span><span>pokes through</span></div>
+      <label class="ctl" for="fxS"><span>How far off the coils are</span><output id="fxSo"></output><input id="fxS" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+      <div class="readout"><span class="big" id="fxMax"></span><span class="muted">worst field error on this slice</span></div>
+      <span class="cap">The dashed grey arrow at the worst spot is n, pointing straight out. The field arrow there leans toward it; the more it leans, the larger ε.</span>
+    </div>
+  </div>
+</section>
+
+<section id="primer-words">
+  <span class="kicker">Reference</span>
+  <h2>Glossary</h2>
+  <div class="scroll"><table>
+    <tr><th>Term</th><th>In plain words</th></tr>
+    <tr><td>Plasma</td><td>Gas so hot that its atoms break into charged particles. Charged particles follow magnetic field lines, which is why a magnetic cage can hold it.</td></tr>
+    <tr><td>Magnetic field line</td><td>The direction a compass needle would point, traced out as a line. Charged particles spiral around these lines like beads on a string.</td></tr>
+    <tr><td>Flux surface</td><td>A surface that field lines never leave. They nest like the layers of an onion. The plasma boundary is the outermost one.</td></tr>
+    <tr><td>Tokamak, stellarator</td><td>Two kinds of donut-shaped magnetic cage. A tokamak drives a current through the plasma to twist the field; a stellarator twists it with the shape of its coils.</td></tr>
+    <tr><td>Torus</td><td>The mathematical name for a donut surface.</td></tr>
+    <tr><td>Major radius <i>R</i><sub>0</sub></td><td>Distance from the machine's central pole to the middle of the tube. 1 m in this dataset.</td></tr>
+    <tr><td>Minor radius <i>a</i></td><td>The thickness of the tube, centre to edge: about 0.1 to 0.2 m here. The benchmark measures coil distances and curvature in units of <i>a</i>.</td></tr>
+    <tr><td>θ, φ</td><td>The two angles on the donut: θ the short way round the tube, φ the long way round the hole.</td></tr>
+    <tr><td>Fourier series</td><td>A sum of simple waves with chosen amounts. The standard way to write smooth, repeating shapes.</td></tr>
+    <tr><td>Mode (m, n)</td><td>One wave in that sum: m bumps around the tube, turning n times per field period.</td></tr>
+    <tr><td>Coefficient <i>r</i><sub>mn</sub>, <i>z</i><sub>mn</sub></td><td>The amount of one mode. Here it is a length in metres.</td></tr>
+    <tr><td>Field period, <i>N</i><sub>fp</sub></td><td>The number of identical sections around the machine.</td></tr>
+    <tr><td>Stellarator symmetry</td><td>Each section's second half is its first half flipped over. The reason R has only cos terms and Z only sin terms.</td></tr>
+    <tr><td>Coil</td><td>A closed loop of superconducting cable carrying current. Here each is a thin curve described by 46 numbers.</td></tr>
+    <tr><td>Biot–Savart law</td><td>The formula that gives the magnetic field made by a wire carrying a current.</td></tr>
+    <tr><td>Field error ε</td><td>How much the coils' field pokes through the plasma surface, |B·n|/|B|. Lower is better.</td></tr>
+    <tr><td>QI, quasi-isodynamic</td><td>A family of plasma shapes that keep particles well confined. Every boundary in this dataset is of this kind.</td></tr>
+  </table></div>
+</section>
+
+<section id="primer-quiz">
+  <span class="kicker">Check yourself</span>
+  <h2>Six questions</h2>
+  <p>Answer in your head, then open the answer.</p>
+  <div class="quiz">
+    <details><summary>If every number in the tables is zero except r(0, 0), r(1, 0) and z(1, 0), what does the plasma look like?</summary><p>A plain donut whose slices are circles (or ellipses, if r and z differ), the same all the way round. With every other ingredient missing there is nothing to make it twist.</p></details>
+    <details><summary>A boundary has N<sub>fp</sub> = 4. How far round the machine must you walk before it looks the same again?</summary><p>360° ÷ 4 = 90°.</p></details>
+    <details><summary>Which index counts bumps around the tube, and which counts twists along the machine?</summary><p>m counts bumps around the tube (the short way, θ). n counts how many times the pattern turns per field period (the long way, φ).</p></details>
+    <details><summary>On the unrolled map the stripes run straight across. What is n?</summary><p>0. The pattern does not change as you go round the machine.</p></details>
+    <details><summary>Why does the benchmark ask for only 4 to 8 coils when the machine has up to 80?</summary><p>Symmetry. The coils of one half-section are mirrored to fill the section, then copied N<sub>fp</sub> times around the machine.</p></details>
+    <details><summary>You double the current in every coil. Does the field error change?</summary><p>No. The field doubles everywhere, so B·n and |B| both double and their ratio stays the same. Only the ratios between coil currents matter.</p></details>
+  </div>
+  <p>Ready for more? The <a href="#lab">Coil lab</a> in the Field guide lets you optimize coils for a twisted plasma yourself.</p>
+</section>
+</div>
